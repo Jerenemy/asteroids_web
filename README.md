@@ -1,38 +1,43 @@
-# Asteroids for the web
+# Asteroids, in the browser
 
-The browser version of [asteroids_](https://github.com/Jerenemy/asteroids_), the game I wrote in Python with PyGame. Play it at
-[jeremyzay.com/game](https://jeremyzay.com/game), where the high scores are too.
+My PyGame game, [asteroids_](https://github.com/Jerenemy/asteroids_), running on a web page. Play it at
+[jeremyzay.com/game](https://jeremyzay.com/game).
 
-It used to be the Python game itself, run in the browser by pygbag. That was slow and blurry, and it broke on refresh, so this is
-a port to JavaScript and WebGL 2. The original keeps its own repo and nothing here changes it.
+This is the game's own Python, not a rewrite. `game/asteroids.zip` holds its files exactly as they are committed, and the page runs them
+with Python and PyGame compiled for browsers ([Pyodide](https://pyodide.org), loaded from jsDelivr).
+
+- `game/web.py` sets up what a page does differently before the game's `main.py` starts: the window size, the 50 frames a second, short taps, the
+  font and the high scores.
+- `game/player.js` loads everything, fits the picture to the page, adds buttons on a phone and sends scores to the website.
+- `game/keyboard.ttf` stands in for Keyboard, the Mac font the game asks for. It is [Inter](https://rsms.me/inter/) spaced to
+  match, made by `tools/font.py` and licensed under `game/keyboard-font-license.txt`.
 
 ## Run it
-
-There is nothing to build.
 
 ```bash
 npm start
 ```
 
-Then open http://localhost:8000. A local copy has no score server, so the board stays empty.
+Then open http://localhost:8080. Any web server for the `game` folder will do. The high scores need the website's `/api/leaderboard`; without it the game uses the ones in its own
+`high_scores.json`.
+
+## Update the game
+
+Change it in `asteroids_`, commit, then pack it:
 
 ```bash
+python3 tools/pack.py ../asteroids_ HEAD game/asteroids.zip
+```
+
+It currently holds commit `c0cf802`. The website has its own copy of the `game` folder, in `app/static/asteroids`.
+
+## Test
+
+```bash
+npm install
+pip install pygame-ce
 npm test
 ```
 
-## What is where
-
-`game/` is the whole site:
-
-- `sim.js`: the rules, on the original's 50 ticks a second, with its speeds, sizes, timers and points. It draws nothing, so the tests can play it. The first comment lists what differs from the original.
-- `main.js`: the clock, the keys and touches, and what each event looks and sounds like
-- `gl.js`: the WebGL 2 renderer. `canvas2d.js` stands in for it where WebGL 2 is missing.
-- `scene.js`, `fx.js`, `text.js`, `signature.js`: the picture
-- `audio.js`: the original's sounds with some synthesized bass and echo under them
-- `scores.js`: the high scores, kept by [jeremyzay.com](https://github.com/Jerenemy/website)
-
-The website serves a copy of `game/`. After a change here, copy it over from the website's folder:
-
-```bash
-rsync -a --delete ../asteroids_web/game/ app/static/asteroids/
-```
+This plays 6,000 frames twice with the same seed, clock and keys, once on the desktop and once in a browser, and checks that the
+pixels are the same.

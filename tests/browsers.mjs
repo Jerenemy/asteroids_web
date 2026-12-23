@@ -17,9 +17,9 @@ const server = http.createServer((q, r) => {
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await playwright[name].launch(), page = await browser.newPage({ viewport: { width: 1165, height: 756 } });
-const errors = [], prompts = [];
+const errors = [], prompts = [];    // not counted: the missing score server, and Firefox's notes as a refresh closes the page
 page.on('pageerror', e => errors.push(e.message));
-page.on('console', m => { console.log('  page:', m.text().slice(0, 300)); if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
+page.on('console', m => { console.log('  page:', m.text().slice(0, 300)); if (m.type() === 'error' && !/404|Navigated away/.test(m.text())) errors.push(m.text()); });
 page.on('dialog', d => { prompts.push(d.type()); d.accept(); });
 const state = want => page.waitForFunction(s => window.T?.state === s, want, { timeout: 60000 });
 const key = async (k, ms = 80) => { await page.keyboard.press(k, { delay: ms }); await page.waitForTimeout(80); };

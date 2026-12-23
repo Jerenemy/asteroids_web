@@ -41,4 +41,4 @@ npm test
 
 This plays 6,000 frames twice with the same seed, clock and keys, once on the desktop and once in a browser, and checks that the
 pixels are the same. `node tests/browsers.mjs webkit` plays it for a few seconds in one browser. GitHub runs both on each pull
-request, WebKit on a Mac.
+request, WebKit on Linux and on a Mac.
